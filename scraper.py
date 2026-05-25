@@ -85,15 +85,15 @@ def get_gist_state() -> dict:
         return {"seen_articles": {}, "ticketing_page_hash": ""}
 
 
-def update_gist_state(state: dict, dry_run: bool = False) -> None:
+def update_gist_state(state: dict, dry_run: bool = False) -> bool:
     if dry_run:
         print("[DRY RUN] Updated gist state:\n")
         print(json.dumps(state, indent=2, ensure_ascii=False))
-        return
+        return True
 
     if not GHA_GIST_TOKEN or not GIST_ID:
         print("Gist credentials missing. Cannot persist state.")
-        return
+        return False
 
     headers = {
         "Authorization": f"token {GHA_GIST_TOKEN}",
@@ -108,8 +108,13 @@ def update_gist_state(state: dict, dry_run: bool = False) -> None:
         }
     }
 
-    resp = requests.patch(url, headers=headers, json=payload, timeout=TIMEOUT)
-    resp.raise_for_status()
+    try:
+        resp = requests.patch(url, headers=headers, json=payload, timeout=TIMEOUT)
+        resp.raise_for_status()
+        return True
+    except Exception as exc:
+        print(f"Error updating gist state: {exc}")
+        return False
 
 
 def is_relevant_article(title: str, description: str) -> bool:
@@ -246,7 +251,6 @@ def main() -> None:
 
     except requests.RequestException as exc:
         print(f"Network error: {exc}")
-        raise
 
 
 if __name__ == "__main__":
