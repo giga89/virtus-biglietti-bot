@@ -26,6 +26,7 @@ TELEGRAM_BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN")
 TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID")
 GHA_GIST_TOKEN = os.environ.get("GHA_GIST_TOKEN")
 GIST_ID = os.environ.get("GIST_ID")
+DISABLE_SCAN = os.environ.get("DISABLE_SCAN", "").lower() in ("1", "true", "yes")
 
 
 def sha1_text(value: str) -> str:
@@ -211,7 +212,12 @@ def format_ticketing_change_message(snapshot: dict) -> str:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Virtus Bologna Ticketing Bot")
     parser.add_argument("--dry-run", action="store_true", help="Print messages without sending to Telegram/Gist")
+    parser.add_argument("--disable-scan", action="store_true", help="Disable scan execution")
     args = parser.parse_args()
+
+    if DISABLE_SCAN or args.disable_scan:
+        print("Lo scan è disattivato (DISABLE_SCAN=true / --disable-scan). Esecuzione saltata.")
+        return
 
     state = get_gist_state()
     state.setdefault("seen_articles", {})

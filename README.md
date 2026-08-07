@@ -45,9 +45,16 @@ docker run -e TELEGRAM_BOT_TOKEN=xxx \
            virtus-biglietti-bot
 ```
 
+## Disattivazione / Attivazione Scan
+
+- **GitHub Actions (automatico)**: la schedule cron in `.github/workflows/scraper.yml` è commentata per disattivare l'esecuzione automatica programmata. Per riattivare lo scan ogni 3 ore, decommentare il blocco `schedule`.
+- **Variabile d'ambiente**: imposta `DISABLE_SCAN=true` per disabilitare lo scan anche se lo script viene avviato.
+- **CLI**: usa il flag `--disable-scan` per saltare l'esecuzione.
+
 ## Struttura
 
 - `scraper.py`: logica scraping + notifiche + stato Gist
 - `.github/workflows/scraper.yml`: pipeline schedulata
 - `Dockerfile`: container runtime
 - `requirements.txt`: dipendenze Python
+
